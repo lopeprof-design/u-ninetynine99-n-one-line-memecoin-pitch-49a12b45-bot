@@ -11,12 +11,22 @@ import { mkdirSync, writeFileSync } from "node:fs";
 const ENTRY =
   "SNOOZE pays you to stay in bed: every snooze mints new coins, so the longer you sleep in, the richer you wake up.";
 
-if (ENTRY.length < 1 || ENTRY.length > 160) {
-  throw new Error(`entry must be 1-160 characters, got ${ENTRY.length}`);
+// The gate reads exactly one text: it must be 1-160 UTF-8 characters, not
+// only whitespace, and a single line — a stray newline would split the
+// pitch the judge compares, so validate the shape before writing.
+function validateEntry(text: string): void {
+  if (text.length < 1 || text.length > 160) {
+    throw new Error(`entry must be 1-160 characters, got ${text.length}`);
+  }
+  if (!text.trim()) {
+    throw new Error("entry must not be only whitespace");
+  }
+  if (text.includes("\n") || text.includes("\r")) {
+    throw new Error("entry must be a single line");
+  }
 }
-if (!ENTRY.trim()) {
-  throw new Error("entry must not be only whitespace");
-}
+
+validateEntry(ENTRY);
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", ENTRY, "utf8");
